@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mobile Banking Demo</title>
+<style>
+/* === WARNA & FONT === */
+:root {
+  --primary: #0057b8;
+  --secondary: #0a3f88;
+  --accent: #0084ff;
+  --background: #f1f5ff;
+  --white: #fff;
+  --text: #1a1a1a;
+  --muted: #808080;
+  font-family: "Poppins", Arial, sans-serif;
+}
+
+/* === RESET === */
+body {
+  margin: 0;
+  background: var(--background);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+/* === CONTAINER HP === */
+.app {
+  width: 360px;
+  height: 640px;
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* === HEADER === */
+.header {
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  color: var(--white);
+  padding: 20px;
+  text-align: center;
+}
+.header h1 {
+  font-size: 18px;
+  margin: 0;
+}
+.header p {
+  font-size: 12px;
+  opacity: 0.8;
+  margin: 4px 0 0 0;
+}
+
+/* === MENU BUTTONS === */
+.menu {
+  display: flex;
+  justify-content: space-around;
+  background: var(--white);
+  padding: 16px 0;
+  border-bottom: 1px solid #ddd;
+}
+.menu button {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.menu button.active {
+  color: var(--accent);
+}
+.menu button span.icon {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+
+/* === KONTEN === */
+.content {
+  flex: 1;
+  padding: 20px;
+  background: var(--background);
+  overflow-y: auto;
+}
+
+/* === CARD === */
+.card {
+  background: var(--white);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+/* === INFO SALDO === */
+.balance {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--secondary);
+  margin-top: 10px;
+}
+.small-text {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* === FORM TRANSFER === */
+form label {
+  display: block;
+  font-weight: 600;
+  margin-top: 12px;
+}
+form input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+.btn {
+  margin-top: 18px;
+  width: 100%;
+  background: var(--accent);
+  color: var(--white);
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.btn:hover {
+  background: #006be6;
+}
+
+/* === FOOTER NAV === */
+.footer {
+  display: flex;
+  justify-content: space-around;
+  background: var(--white);
+  padding: 10px 0;
+  border-top: 1px solid #ddd;
+}
+.footer div {
+  font-size: 13px;
+  color: var(--primary);
+  text-align: center;
+}
+.footer .icon {
+  font-size: 18px;
+  display: block;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- HEADER -->
+  <div class="header">
+    <h1>Mobile Banking</h1>
+    <p>Selamat datang, Dwi Ira</p>
+  </div>
+
+  <!-- MENU -->
+  <div class="menu">
+    <button id="btnSaldo" class="active"><span class="icon">💰</span>Info Saldo</button>
+    <button id="btnTransfer"><span class="icon">💳</span>Transfer</button>
+  </div>
+
+  <!-- KONTEN -->
+  <div class="content" id="saldoPage">
+    <div class="card">
+      <h3>Saldo Rekening Anda</h3>
+      <p class="small-text">Nomor Rekening: 3870-xxxx-xxxx</p>
+      <p class="balance" id="saldo">Rp 7.211.407,22</p>
+    </div>
+  </div>
+
+  <div class="content" id="transferPage" style="display:none;">
+    <div class="card">
+      <h3>Transfer Dana</h3>
+      <form id="formTransfer">
+        <label for="norek">Nomor Rekening Tujuan</label>
+        <input type="text" id="norek" placeholder="Masukkan nomor rekening" required />
+
+        <label for="nominal">Nominal Transfer (Rp)</label>
+        <input type="number" id="nominal" placeholder="Contoh: 500000" required />
+
+        <button type="submit" class="btn">Kirim</button>
+      </form>
+      <p id="notif" class="small-text" style="margin-top:10px; color:green; display:none;">Transfer berhasil!</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div><span class="icon">🏠</span>Beranda</div>
+    <div><span class="icon">📄</span>Transaksi</div>
+    <div><span class="icon">👤</span>Akun</div>
+  </div>
+</div>
+
+<script>
+const btnSaldo = document.getElementById("btnSaldo");
+const btnTransfer = document.getElementById("btnTransfer");
+const saldoPage = document.getElementById("saldoPage");
+const transferPage = document.getElementById("transferPage");
+const formTransfer = document.getElementById("formTransfer");
+const notif = document.getElementById("notif");
+
+// navigasi antar menu
+btnSaldo.onclick = () => {
+  saldoPage.style.display = "block";
+  transferPage.style.display = "none";
+  btnSaldo.classList.add("active");
+  btnTransfer.classList.remove("active");
+};
+
+btnTransfer.onclick = () => {
+  saldoPage.style.display = "none";
+  transferPage.style.display = "block";
+  btnTransfer.classList.add("active");
+  btnSaldo.classList.remove("active");
+};
+
+// simulasi kirim transfer
+formTransfer.addEventListener("submit", function(e) {
+  e.preventDefault();
+  notif.style.display = "block";
+  notif.textContent = "Transfer berhasil dikirim!";
+  formTransfer.reset();
+
+  setTimeout(() => { notif.style.display = "none"; }, 3000);
+});
+</script>
+
+</body>
+</html>
